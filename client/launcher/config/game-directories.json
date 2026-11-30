@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schemas.glavo.site/hmcl/game-directories/1.0.0",
+  "directories": [
+    {
+      "id": "game-directory:project-game",
+      "path": "/Users/easyo/Documents/Trae-CN/mc/client/game"
+    }
+  ]
+}

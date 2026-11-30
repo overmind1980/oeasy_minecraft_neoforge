@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schemas.glavo.site/hmcl/launcher-settings/1.0.0",
+  "selectedGameDirectory": "game-directory:550e8400-e29b-41d4-a716-446655440000",
+  "defaultGameSettingsPreset": "game-settings-preset:01a22a26-954b-7c6d-80ff-065da0a071b8",
+  "selectedInstance": {
+    "game-directory:f3eafde8-506e-5a77-bc88-f24b4728dfb2": "1.21.1",
+    "game-directory:550e8400-e29b-41d4-a716-446655440000": "neoforge-21.1.268"
+  },
+  "selectedAccount": "account:01a22a27-9bd2-75f2-8b79-f837c0e55793"
+}

@@ -1,0 +1,47 @@
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# ===== HMCL 运行时（自动生成）=====
+client/launcher/logs/
+client/launcher/cache/
+client/launcher/dependencies/
+client/.hmcl/logs/
+client/.hmcl/cache/
+
+# ===== Minecraft 用户数据 =====
+client/game/saves/
+client/game/logs/
+client/game/crash-reports/
+client/game/options.txt
+client/game/options*.txt
+client/game/usercache.json
+client/game/usernamecache.json
+client/game/launcher_profiles.json
+
+# ===== Minecraft 下载缓存 =====
+client/game/assets/
+client/game/downloads/
+client/game/defaultconfigs/
+
+# ===== HMCL 解压目录（用 jar 就行）=====
+client/HMCL/
+
+# ===== Java 编译产物 =====
+*.class
+*.jar
+!client/neoforge/*.jar
+!Scripts/*.jar
+
+# ===== 临时文件 =====
+*.tmp
+*.bak
+*.swp
+*~

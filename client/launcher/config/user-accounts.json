@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schemas.glavo.site/hmcl/accounts/1.0.0",
+  "accounts": [
+    {
+      "type": "offline",
+      "accountID": "account:01a22a27-9bd2-75f2-8b79-f837c0e55793",
+      "profileID": "dadc056c-3853-3eaa-a6d6-77be531fe9fc",
+      "profileName": "oeasy"
+    }
+  ]
+}
