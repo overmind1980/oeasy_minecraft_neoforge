@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "hello"
+version = "1.0.0"
+displayName = "Hello World"
+authors = ["oeasyo"]
+description = '''
+进入世界时在聊天栏打招呼。
+'''
+
+[[dependencies.hello]]
+modId = "neoforge"
+mandatory = true
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.hello]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "CLIENT"

@@ -1,0 +1,31 @@
+==============================================
+  🔨 构建模组: hello
+  📂 目录: /Users/easyo/Documents/Trae-CN/mc/dev/hello
+==============================================
+
+[1;33m[0/5] 检查 Java 工具链...[0m
+  ✅ javac 21.0.13.1
+
+[1;33m[1/5] 收集依赖 (classpath)...[0m
+  ✅ 125 个 jar
+
+[1;33m[2/5] javac 编译...[0m
+
+  ✅ 编译成功 (1 个 .class 文件)
+
+[1;33m[3/5] 复制资源文件...[0m
+  ✅ 1 个资源文件
+
+[1;33m[4/5] jar 打包...[0m
+  ✅ hello-1.0.0.jar (4.0K)
+
+[1;33m[5/5] 部署到 mods/...[0m
+  ✅ 已复制到 /Users/easyo/Documents/Trae-CN/mc/client/game/mods/
+-rw-r--r--@ 1 easyo  staff   2.4K 12月  1 17:06 /Users/easyo/Documents/Trae-CN/mc/client/game/mods/hello-1.0.0.jar
+
+==============================================
+  [0;32m🎉 构建完成！[0m
+  产物: /Users/easyo/Documents/Trae-CN/mc/dev/hello/build/hello-1.0.0.jar
+  部署: /Users/easyo/Documents/Trae-CN/mc/client/game/mods/hello-1.0.0.jar
+  日志: /Users/easyo/Documents/Trae-CN/mc/logs/build-20261201-170633.log
+==============================================

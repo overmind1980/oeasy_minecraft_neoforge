@@ -202,9 +202,299 @@ net.minecraft.client.main.Main  ← 原版游戏引擎（继承自 1.21.1）
 
 | 文件 | 作用 |
 |------|------|
-| `Scripts/hmcl.sh` | 启动 HMCL（唯一入口） |
+| `Scripts/hmcl.sh` | 启动 HMCL（唯一入口），日志输出到 `logs/hmcl-*.log` |
+| `Scripts/build-hello.sh` | 一键构建 hello 模组（编译 → 打 jar → 部署） |
+| `dev/hello/src/main/java/.../HelloMod.java` | hello 模组主类 |
+| `dev/hello/src/main/resources/META-INF/neoforge.mods.toml` | hello 模组元数据 |
 | `client/launcher/config/user-game-directories.json` | User Home 游戏目录配置（UUID 必须与 Local Home 一致） |
 | `client/.hmcl/config/game-directories.json` | Local Home 游戏目录配置 |
 | `client/.hmcl/config/launcher-settings.json` | HMCL 默认选中的版本 |
 | `client/game/versions/neoforge-21.1.268/neoforge-21.1.268.json` | NeoForge 版本 JSON（核心配置文件） |
 | `client/game/mods/` | 模组/插件放这里 |
+
+---
+
+# 2026-12-01 开发日志 — hello 模组从零到运行
+
+> 目标：用纯 JDK 工具链（javac + jar）开发第一个 NeoForge 模组，进入世界时在聊天栏显示 "X 来到了这个世界"
+
+---
+
+## 十、新增目录结构
+
+```
+mc/
+├── Scripts/
+│   ├── hmcl.sh           # 启动器（日志落盘）
+│   └── build-hello.sh    # 🆕 hello 模组构建脚本
+├── docs/
+│   └── DEVLOG.md
+├── logs/
+│   ├── hmcl-*.log        # 🆕 HMCL 每次启动自动生成
+│   └── build-*.log       # 🆕 每次构建自动生成
+├── dev/
+│   └── hello/            # 🆕 模组源码根目录
+│       ├── src/main/java/com/oeasyo/hello/HelloMod.java
+│       ├── src/main/resources/META-INF/neoforge.mods.toml
+│       └── build/        # 构建产物（自动生成）
+│           ├── classes/  # .class 文件
+│           └── hello-1.0.0.jar
+└── client/
+    ├── launcher/
+    ├── .hmcl/
+    ├── game/
+    │   └── mods/
+    │       └── hello-1.0.0.jar  # 🆕 部署后的模组
+    └── neoforge/
+```
+
+---
+
+## 十一、NeoForge 模组开发契约（21.1.268 版）
+
+### 模组描述文件
+
+| 版本 | 路径 |
+|------|------|
+| 旧版 Forge / 早期 NeoForge | `META-INF/neoforge/mods.toml`（子目录） |
+| **NeoForge 21.1+** | `META-INF/neoforge.mods.toml`（根级文件） |
+
+路径错了 → FML 完全跳过整个 jar，不报具体错误只说 "not a valid mod file"。
+
+### 主类注解和构造器
+
+```java
+@Mod("hello")
+public class HelloMod(IEventBus modBus) {   // 必须有参数！
+    // modBus 只用来注册 DeferredRegister 等 IModBusEvent
+}
+```
+
+| 错误写法 | 正确写法 |
+|---------|---------|
+| `HelloMod()` 无参 | `HelloMod(IEventBus modBus)` |
+| 不注册事件 | 手动 `NeoForge.EVENT_BUS.register(this)` |
+
+### 双事件总线（最关键！）
+
+```
+┌───────────────────────────────┬────────────────────────────────────┐
+│ 构造器 IEventBus (模组总线)     │ NeoForge.EVENT_BUS (游戏总线)       │
+│                               │                                    │
+│ 只接受 IModBusEvent 子类       │ 接受所有游戏事件                     │
+│ ✅ DeferredRegister.register   │ ✅ ClientTickEvent.Post            │
+│ ✅ RegisterEvent 系列          │ ✅ ClientPlayerNetworkEvent         │
+│ ✅ FMLCommonSetupEvent         │ ✅ 渲染事件、输入事件...             │
+│ ❌ ClientTickEvent.Post        │ ❌ 不能注册 DeferredRegister        │
+└───────────────────────────────┴────────────────────────────────────┘
+```
+
+**`NeoForge.EVENT_BUS` 的完整 import：**
+```java
+import net.neoforged.neoforge.common.NeoForge;
+```
+（不是根包 `NeoForge`，那个类不存在！在 `common` 子包下）
+
+### 玩家进入事件选择
+
+| 事件 | 适用场景 | 问题 |
+|------|---------|------|
+| `ClientPlayerNetworkEvent$LoggingIn` | 多人联机（需要网络 Connection） | **单人世界不触发！** |
+| `ClientTickEvent.Post` + flag | ✅ 所有场景 | 每帧触发一次，配合 boolean flag 只跑一次 |
+
+---
+
+## 十二、构建流水线（纯 JDK，无 Gradle）
+
+### 5 步流水线
+
+```
+源码 (.java + .toml)
+  → Step 0: 准备 classpath（扫 125 个 jar）
+  → Step 1: javac 编译（.java → .class）
+  → Step 2: 复制资源文件到 build/classes/
+  → Step 3: jar 打包（从 mods.toml 自动读版本号命名）
+  → Step 4: 部署到 client/game/mods/
+```
+
+### 一键命令
+
+```bash
+# 构建 hello 模组
+bash Scripts/build-hello.sh
+
+# 启动游戏
+bash Scripts/hmcl.sh
+```
+
+### 为什么不用 Gradle？
+
+开发单个模组时 Gradle + NeoForm 太重量级（几百 MB 依赖、需要联网）。纯 JDK 工具链：
+- 只用 `javac` + `jar`（Homebrew JDK 21 自带）
+- 依赖已经在 `client/game/libraries/` 里了（游戏自己用的那 125 个 jar）
+- classpath 自动扫描，不用手动维护
+
+### 构建日志
+
+每次构建和启动都会在 `logs/` 下生成带时间戳的日志：
+```
+logs/
+├── hmcl-20261201-171000.log    # HMCL 启动日志
+├── build-20261201-170633.log   # 构建日志
+```
+
+---
+
+## 十三、今日踩坑记录
+
+### 坑 5：mods.toml 路径错误（新版契约）
+
+**现象**：`Skipping jar. File mods/hello-1.0.0.jar is not a valid mod file`
+
+**原因**：写的是 `META-INF/neoforge/mods.toml`（子目录），但 NeoForge 21.1 要求 `META-INF/neoforge.mods.toml`（根级文件）。
+
+**解决**：移动文件到正确位置，jar 内部结构变成：
+```
+hello-1.0.0.jar
+├── com/oeasyo/hello/HelloMod.class
+└── META-INF/neoforge.mods.toml    ← 正确位置
+```
+
+### 坑 6：主类构造器无参
+
+**现象**：模组加载后事件完全没反应，控制台无报错。
+
+**原因**：旧版 Forge 主类是无参构造器，NeoForge 21.1 改成有参 `(IEventBus modBus)`，FML 会自动注入事件总线。
+
+**解决**：加参数 + 手动注册游戏事件。
+
+### 坑 7：事件注册到了错误的总线（直接导致崩溃）
+
+**现象**：游戏直接崩溃，crash report：
+```
+has @SubscribeEvent annotation, but takes an argument that is not valid for this bus
+This bus only accepts subclasses of interface net.neoforged.fml.event.IModBusEvent
+```
+
+**原因**：`eventBus.register(this)` 把 `@SubscribeEvent` 方法注册到了**模组总线**，但 `ClientTickEvent.Post` 不是 `IModBusEvent` 子类。
+
+**解决**：游戏事件必须注册到 `NeoForge.EVENT_BUS`（游戏总线），构造器传进来的 `modBus` 只用来注册 DeferredRegister。
+
+### 坑 8：LoggingIn 事件在单人世界不触发
+
+**现象**：用 `ClientPlayerNetworkEvent$LoggingIn` 监听玩家登录，进单人世界没反应。
+
+**原因**：这个事件检查的是 `Connection`（网络连接对象），单人世界没有。
+
+**解决**：改用 `ClientTickEvent.Post` + boolean flag，第一次检测到 `minecraft.player != null` 时触发。
+
+---
+
+## 十四、hello 模组完整源码
+
+### HelloMod.java
+
+```java
+package com.oeasyo.hello;
+
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Mod("hello")
+public class HelloMod {
+    public static final Logger LOGGER = LogManager.getLogger();
+    private boolean greeted = false;
+
+    public HelloMod(IEventBus modBus) {
+        // modBus 只用来注册 IModBusEvent（DeferredRegister 等）
+        // 游戏事件必须注册到 NeoForge.EVENT_BUS
+        NeoForge.EVENT_BUS.register(this);
+    }
+
+    @SubscribeEvent
+    public void onClientTick(ClientTickEvent.Post event) {
+        if (greeted) return;
+        var minecraft = net.minecraft.client.Minecraft.getInstance();
+        if (minecraft.player != null) {
+            greeted = true;
+            String name = minecraft.player.getName().getString();
+            minecraft.player.sendSystemMessage(
+                net.minecraft.network.chat.Component.literal("§e" + name + " 来到了这个世界")
+            );
+        }
+    }
+}
+```
+
+### neoforge.mods.toml
+
+```toml
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "hello"
+version = "1.0.0"
+displayName = "Hello World"
+authors = ["oeasyo"]
+description = '''进入世界时在聊天栏打招呼。'''
+
+[[dependencies.hello]]
+modId = "neoforge"
+mandatory = true
+versionRange = "[21.1,)"
+side = "CLIENT"
+
+[[dependencies.hello]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.21.1,1.22)"
+side = "CLIENT"
+```
+
+---
+
+## 十五、后续模组开发指南
+
+### 快速开始
+
+```bash
+# 1. 新建模组目录 dev/xxx
+mkdir -p dev/xxx/src/main/java/com/oeasyo/xxx
+mkdir -p dev/xxx/src/main/resources/META-INF
+
+# 2. 复制 hello 的源码做模板
+cp dev/hello/src/main/java/com/oeasyo/hello/HelloMod.java dev/xxx/src/main/java/com/oeasyo/xxx/XxxMod.java
+cp dev/hello/src/main/resources/META-INF/neoforge.mods.toml dev/xxx/src/main/resources/META-INF/
+
+# 3. 改包名、类名、modId、显示名
+
+# 4. 复制构建脚本
+cp Scripts/build-hello.sh Scripts/build-xxx.sh
+#   把脚本里的默认模组目录从 dev/hello 改成 dev/xxx
+
+# 5. 构建 + 部署
+bash Scripts/build-xxx.sh
+```
+
+### 开发资源
+
+| 资源 | 链接 |
+|------|------|
+| NeoForge 官方文档 | https://docs.neoforged.net/ |
+| NeoForge API（直接在 universal jar 里查） | `client/game/libraries/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-universal.jar` |
+| 原版 MC API | `client/game/versions/1.21.1/1.21.1.jar` |
+
+### 调试技巧
+
+- **类结构探查**：`javap -p classname.class`（注意用 Homebrew JDK 路径）
+- **字符串搜索**：`strings some.jar | grep "EVENT_BUS"`
+- **崩溃报告**：`client/game/crash-reports/` 里的 txt 文件（最权威的错误源）
+- **游戏日志**：`client/game/logs/latest.log` + `debug.log`
+- **构建日志**：`logs/build-*.log`
