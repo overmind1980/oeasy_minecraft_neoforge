@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "sheep_goat"
+version = "1.0.0"
+displayName = "绵羊山羊杂交"
+description = '''
+绵羊和山羊的杂交生物：
+- 有彩色羊毛可以染色
+- 头顶有两个犄角
+- 下巴有山羊胡
+- 可以用剪刀剪毛
+'''
+
+[[dependencies.sheep_goat]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.sheep_goat]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"

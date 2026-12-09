@@ -1,0 +1,22 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "sheep_staff"
+version = "1.0.0"
+displayName = "绵羊召唤手杖"
+authors = ["oeasyo"]
+description = '''右键召唤绵羊！'''
+
+[[dependencies.sheep_staff]]
+modId = "neoforge"
+mandatory = true
+versionRange = "[21.1,)"
+side = "CLIENT"
+
+[[dependencies.sheep_staff]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.21.1,1.22)"
+side = "CLIENT"

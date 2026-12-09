@@ -9,22 +9,29 @@ Thumbs.db
 *.iws
 *.ipr
 
+# ===== 我们的日志 =====
+logs/
+
 # ===== HMCL 运行时（自动生成）=====
 client/launcher/logs/
 client/launcher/cache/
 client/launcher/dependencies/
+client/launcher/javaCache.json
 client/.hmcl/logs/
 client/.hmcl/cache/
+client/minecraft-exported-logs-*
 
 # ===== Minecraft 用户数据 =====
 client/game/saves/
 client/game/logs/
 client/game/crash-reports/
+client/game/screenshots/
 client/game/options.txt
 client/game/options*.txt
 client/game/usercache.json
 client/game/usernamecache.json
 client/game/launcher_profiles.json
+client/game/command_history.txt
 
 # ===== Minecraft 下载缓存 =====
 client/game/assets/
@@ -45,3 +52,11 @@ client/HMCL/
 *.bak
 *.swp
 *~
+
+# ===== 反编译目录（太大，只读，不传）=====
+dev/minecraft/
+dev/neoforge/
+
+# ===== 编译产物 =====
+dev/*/build/
+client/launcher/javaCache.json
